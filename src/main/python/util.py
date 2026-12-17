@@ -127,10 +127,31 @@ def find_vial_devices(via_stack_json, sideload_vid=None, sideload_pid=None, quie
             if is_rawhid(dev, quiet):
                 filtered.append(VialKeyboard(dev, via_stack=True))
 
+    filtered = drop_bluetooth_twins(filtered)
+
     if sideload_vid == sideload_pid == 0:
         filtered.append(VialDummyKeyboard())
 
     return filtered
+
+
+HID_BUS_USB = 1
+HID_BUS_BLUETOOTH = 2
+
+
+def drop_bluetooth_twins(devices):
+    """ A keyboard plugged in over USB while its Bluetooth link stays up shows up twice:
+    keep only the USB one (docs/ble-usb-dedupe-spec.md) """
+    from vial_device import VialKeyboard
+
+    def model(dev):
+        return dev.desc["vendor_id"], dev.desc["product_id"]
+
+    on_usb = set(model(d) for d in devices
+                 if isinstance(d, VialKeyboard) and d.desc.get("bus_type") == HID_BUS_USB)
+    return [d for d in devices
+            if not (isinstance(d, VialKeyboard) and d.desc.get("bus_type") == HID_BUS_BLUETOOTH
+                    and model(d) in on_usb)]
 
 
 def chunks(data, sz):
