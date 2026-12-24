@@ -96,6 +96,13 @@ class DeviceComboBox(QComboBox):
         self.addItem(dev.title())
         self.setItemData(self.count() - 1, split_title(dev), Qt.UserRole)
 
+    def update_device(self, row, dev):
+        """The device's name may only be known once it is open"""
+        if 0 <= row < self.count() and self.itemText(row) != dev.title():
+            self.setItemText(row, dev.title())
+            self.setItemData(row, split_title(dev), Qt.UserRole)
+            self.updateGeometry()
+
     def item_lines(self, row):
         data = self.itemData(row, Qt.UserRole)
         if isinstance(data, (tuple, list)) and len(data) == 2:

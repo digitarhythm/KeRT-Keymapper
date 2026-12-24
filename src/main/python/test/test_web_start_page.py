@@ -90,7 +90,9 @@ def test_undefined_keyboard_name_on_the_web_page():
     assert 'var UNDEFINED_KEYBOARD_NAME = "Undefined Keyboard";' in html
     fn = html[html.index("function device_name"):html.index("}", html.index("function device_name"))]
     assert "UNDEFINED_KEYBOARD_NAME" in fn and "toString(16)" not in fn
-    assert "product_string: device_name(g_device)," in html
+    # the app gets the real product name only, so that it can look for a better one itself
+    # (docs/keyboard-name-fallback-spec.md)
+    assert "product_string: product_name(g_device)," in html
 
 
 def test_start_page_uses_the_app_highlight():

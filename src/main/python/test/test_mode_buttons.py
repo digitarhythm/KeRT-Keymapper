@@ -174,7 +174,9 @@ def test_mode_click_covers_the_window_while_switching(qtbot, monkeypatch):
 def test_web_mode_cover_is_drawn_by_the_page(qtbot, monkeypatch):
     import types
     sent = []
-    monkeypatch.setitem(sys.modules, "vialglue", types.SimpleNamespace(busy=sent.append))
+    # save_keyboard_name: the keyboard's connection may finish after the platform switch below
+    monkeypatch.setitem(sys.modules, "vialglue", types.SimpleNamespace(busy=sent.append,
+                                                                       save_keyboard_name=lambda name: None))
     mw = window(qtbot)
     monkeypatch.setattr(sys, "platform", "emscripten")      # busy_overlay.set_busy asks the page then
     mw.choose_mode("definitions")

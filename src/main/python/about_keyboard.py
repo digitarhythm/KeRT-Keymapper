@@ -68,7 +68,7 @@ class AboutKeyboard(QDialog):
         text = ""
         desc = device.desc
         text += "Manufacturer: {}\n".format(desc["manufacturer_string"])
-        text += "Product: {}\n".format(desc["product_string"])
+        text += "Product: {}\n".format(device.product_name())
         text += "VID: {:04X}\n".format(desc["vendor_id"])
         text += "PID: {:04X}\n".format(desc["product_id"])
         text += "Device: {}\n".format(desc["path"])

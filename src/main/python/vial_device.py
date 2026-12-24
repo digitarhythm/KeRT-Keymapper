@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
+import sys
 import time
 
 from hidproxy import hid
@@ -61,9 +62,28 @@ class VialKeyboard(VialDevice):
         self.keyboard = Keyboard(self.dev)
         self.keyboard.reload(override_json)
 
+    def product_name(self):
+        """ The HID product name; without one (BLE on Windows) the name in the keyboard's definition (known once
+        it is open), then the one the web page remembers; "" if none (docs/keyboard-name-fallback-spec.md) """
+        definition = getattr(self.keyboard, "definition", None) or {}
+        for name in (self.desc.get("product_string"), definition.get("name"), self.desc.get("remembered_name")):
+            if isinstance(name, str) and name.strip():
+                return name.strip()
+        return ""
+
+    def remember_name(self, web=None):
+        """ In the browser, have the page keep the name for the list it shows before connecting """
+        if web is None:
+            web = sys.platform == "emscripten"
+        name = self.product_name()
+        # a sideloaded definition is not the keyboard's own
+        if web and name and not self.sideload:
+            import vialglue
+            vialglue.save_keyboard_name(name)
+
     def title(self):
         manufacturer = (self.desc.get("manufacturer_string") or "").strip()
-        product = (self.desc.get("product_string") or "").strip() or UNDEFINED_KEYBOARD_NAME
+        product = self.product_name() or UNDEFINED_KEYBOARD_NAME
         s = "{} {}".format(manufacturer, product).strip()
         if self.sideload:
             s += " [sideload]"

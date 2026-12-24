@@ -456,6 +456,8 @@ class MainWindow(QMainWindow):
             return
 
         if isinstance(self.autorefresh.current_device, VialKeyboard):
+            self.combobox_devices.update_device(self.combobox_devices.currentIndex(), self.autorefresh.current_device)
+            self.autorefresh.current_device.remember_name()
             keyboard_id = self.autorefresh.current_device.keyboard.keyboard_id
             if (keyboard_id in EXAMPLE_KEYBOARDS) or ((keyboard_id & 0xFFFFFFFFFFFFFF) == EXAMPLE_KEYBOARD_PREFIX):
                 QMessageBox.warning(self, "", tr("MainWindow", "An example keyboard UID was detected.\n"
