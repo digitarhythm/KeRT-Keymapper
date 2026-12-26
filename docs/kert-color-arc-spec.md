@@ -1,5 +1,7 @@
 # テーマ「KeRT Color」の作り直し（Arc のコピー）仕様書（2026-10-04）
 
+> 2026-12-26: 「KeRT Color」は「KeRT Dark」に改名し、デフォルトは新しい「KeRT Light」になった。[kert-light-dark-spec.md](kert-light-dark-spec.md)
+
 ## 1. 目的
 
 テーマ「KeRT Color」を、上流のテーマ「Arc」をコピーした配色で作り直す。キーの見た目はパステルグリーンから白に

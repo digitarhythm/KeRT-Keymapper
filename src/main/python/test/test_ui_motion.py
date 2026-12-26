@@ -31,9 +31,9 @@ def test_highlight_light_with_dark_text(qtbot):
     import branding_theme
     import key_style
 
-    theme = dict(branding_theme.BRAND_THEMES)["KeRT Color"]
+    theme = dict(branding_theme.BRAND_THEMES)["KeRT Dark"]
     hl, hlt = QColor(theme[QPalette.Highlight]), QColor(theme[QPalette.HighlightedText])
-    # KeRT Color rebuilt from Arc (2026-10-04): Arc's blue selection with its light text
+    # KeRT Dark rebuilt from Arc (2026-10-04): Arc's blue selection with its light text
     assert hl == QColor("#5294e2") and hlt == QColor("#d3dae3")
     face = QColor(key_style.KEY_FACE)
     # the blue stands out from the grey keys by its hue (their lightness is close: ~1.75:1)
@@ -141,7 +141,7 @@ def test_layer_button_stylesheet(qtbot):
     import branding_theme
     import themes
     branding_theme.register()
-    themes.Theme.set_theme("KeRT Color")
+    themes.Theme.set_theme("KeRT Dark")
     from PyQt5.QtWidgets import QApplication
     css = QApplication.instance().styleSheet()
     import re

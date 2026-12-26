@@ -1,5 +1,7 @@
 # テーマメニューの復活と「KeRT Color」 仕様書（2026-10-04）
 
+> 2026-12-26: 「KeRT Color」は「KeRT Dark」に改名し、デフォルトは新しい「KeRT Light」になった。[kert-light-dark-spec.md](kert-light-dark-spec.md)
+
 ## 1. 目的
 
 非表示にしていた「テーマ」メニューを復活させ、これまでの唯一のテーマ「KeRT Light」を「KeRT Color」と改名して

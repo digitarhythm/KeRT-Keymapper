@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Branding theme (KeRT Color) and flat key rendering."""
+"""Branding theme (KeRT Dark) and flat key rendering."""
 import sys
 
 import pytest
@@ -18,48 +18,48 @@ def test_kert_color_registered(qtbot):
     import themes
 
     branding_theme.register()
-    assert branding_theme.DEFAULT_THEME == "KeRT Color"
-    assert "KeRT Color" in themes.palettes
-    assert "KeRT Light" not in themes.palettes, "renamed to KeRT Color (2026-10-04)"
+    assert branding_theme.DEFAULT_THEME == "KeRT Light"
+    assert "KeRT Dark" in themes.palettes
+    assert "KeRT Color" not in themes.palettes, "renamed to KeRT Dark (2026-12-26)"
     # registering twice must not duplicate the menu entry
     branding_theme.register()
-    assert [name for name, _ in themes.themes].count("KeRT Color") == 1
+    assert [name for name, _ in themes.themes].count("KeRT Dark") == 1
 
     # rebuilt as a copy of upstream's Arc (2026-10-04): every colour Arc sets, plus the outline colour
     # (Mid) the KeRT stylesheet draws its boxes with, which Arc leaves unset
-    pal = themes.palettes["KeRT Color"]
+    pal = themes.palettes["KeRT Dark"]
     arc = dict(themes.themes)["Arc"]
     for role, colour in arc.items():
         args = role if isinstance(role, tuple) else (role,)
         assert pal.color(*args) == QColor(colour), role
     assert pal.color(QPalette.Mid) == QColor(branding_theme.KERT_OUTLINE)
-    assert dict(branding_theme.BRAND_THEMES)["KeRT Color"][QPalette.Mid] == branding_theme.KERT_OUTLINE
+    assert dict(branding_theme.BRAND_THEMES)["KeRT Dark"][QPalette.Mid] == branding_theme.KERT_OUTLINE
 
-    themes.Theme.set_theme("KeRT Color")
+    themes.Theme.set_theme("KeRT Dark")
     try:
         assert themes.Theme.mask_light_factor() == 150, "a dark theme now, like Arc"
     finally:
-        themes.Theme.set_theme("KeRT Color")
+        themes.Theme.set_theme("KeRT Dark")
 
 
 def test_upstream_themes_are_back(qtbot):
-    """ The Theme menu is back (2026-10-04): KeRT Color first, then upstream's themes """
+    """ The Theme menu is back (2026-10-04): our themes first, then upstream's themes """
     import branding_theme
     import themes
 
     branding_theme.register()
-    assert [name for name, _ in themes.themes] == ["KeRT Color"] + UPSTREAM
-    assert set(themes.palettes) == {"KeRT Color"} | set(UPSTREAM)
+    assert [name for name, _ in themes.themes] == ["KeRT Light", "KeRT Dark"] + UPSTREAM
+    assert set(themes.palettes) == {"KeRT Light", "KeRT Dark"} | set(UPSTREAM)
 
 
 def test_theme_menu_visible(qtbot):
-    """ The Theme menu shows System, KeRT Color and upstream's themes; KeRT Color is checked by default """
+    """ The Theme menu shows System, our themes and upstream's; KeRT Light is checked by default """
     from test_gui import prepare, FAKE_KEYBOARD
 
     mw, vk = prepare(qtbot, FAKE_KEYBOARD)
     assert mw.theme_menu.menuAction().isVisible()
     names = [a.data() for a in mw.theme_menu.actions()]
-    assert names == ["System", "KeRT Color"] + UPSTREAM
+    assert names == ["System", "KeRT Light", "KeRT Dark"] + UPSTREAM
     checked = [a.data() for a in mw.theme_menu.actions() if a.isChecked()]
     assert checked == [mw.get_theme()]
 
@@ -76,13 +76,13 @@ class FakeSettings:
 
 
 def test_default_theme_resolution(qtbot):
-    """ Nothing saved, an unknown name or the old "KeRT Color" give KeRT Color; a known theme is kept """
+    """ Nothing saved or an unknown name give KeRT Light; a known theme is kept """
     import branding_theme
 
     branding_theme.register()
-    for saved in (None, "", "Nope", "KeRT Light", "KeRT Color"):
-        assert branding_theme.resolve_theme(saved) == "KeRT Color", saved
-    for saved in ["System"] + UPSTREAM:
+    for saved in (None, "", "Nope", "KeRT Light"):
+        assert branding_theme.resolve_theme(saved) == "KeRT Light", saved
+    for saved in ["System", "KeRT Dark"] + UPSTREAM:
         assert branding_theme.resolve_theme(saved) == saved
 
 
@@ -92,7 +92,7 @@ def test_theme_saved_under_its_own_key(qtbot):
     import branding_theme
 
     settings = FakeSettings({"theme": "Dark"})
-    assert branding_theme.saved_theme(settings, web=False) == "KeRT Color"
+    assert branding_theme.saved_theme(settings, web=False) == "KeRT Light"
     branding_theme.save_theme(settings, "Nord", web=False)
     assert settings.values["kert_theme"] == "Nord"
     assert branding_theme.saved_theme(settings, web=False) == "Nord"
@@ -108,7 +108,7 @@ def test_theme_saved_by_the_web_page(qtbot, monkeypatch):
     monkeypatch.setitem(sys.modules, "vialglue", types.SimpleNamespace(save_theme=sent.append))
     monkeypatch.delenv("KERT_THEME", raising=False)
     settings = FakeSettings()
-    assert branding_theme.saved_theme(settings, web=True) == "KeRT Color"
+    assert branding_theme.saved_theme(settings, web=True) == "KeRT Light"
     monkeypatch.setenv("KERT_THEME", "Dracula")
     assert branding_theme.saved_theme(settings, web=True) == "Dracula"
     branding_theme.save_theme(settings, "Arc", web=True)
@@ -131,31 +131,31 @@ def test_upstream_theme_keeps_the_key_look(qtbot):
             assert 'QPushButton[keyButton="true"]' in css and 'QPushButton[layerButton="true"]' in css, name
             assert "transparent" in css, name
     finally:
-        themes.Theme.set_theme("KeRT Color")
+        themes.Theme.set_theme("KeRT Dark")
 
 
 def test_widget_stylesheet(qtbot):
-    """ KeRT Color rounds every box by 10px with a 3px line; other themes keep upstream's look """
+    """ KeRT Dark rounds every box by 10px with a 3px line; other themes keep upstream's look """
     import branding_theme
     import themes
 
     branding_theme.register()
     app = QApplication.instance()
     try:
-        themes.Theme.set_theme("KeRT Color")
+        themes.Theme.set_theme("KeRT Dark")
         css = app.styleSheet()
         assert "border-radius: 10px" in css
-        mid = dict(branding_theme.BRAND_THEMES)["KeRT Color"][QPalette.Mid]
+        mid = dict(branding_theme.BRAND_THEMES)["KeRT Dark"][QPalette.Mid]
         assert "3px solid " + mid in css
         assert "QPushButton" in css and "QTabBar::tab" in css and "EntryCard" in css
         # the keyboard selector gets twice the usual left padding in front of the keyboard name
         assert "QComboBox {" in css and "padding-left: 32px" in css.split("QComboBox {")[1].split("}")[0]
         # checkboxes (QMK Settings) are drawn dark, filled with the brand colour when checked
         assert "QCheckBox::indicator" in css and "2px solid " + mid in css
-        hl = dict(branding_theme.BRAND_THEMES)["KeRT Color"][QPalette.Highlight]
+        hl = dict(branding_theme.BRAND_THEMES)["KeRT Dark"][QPalette.Highlight]
         assert "QCheckBox::indicator:checked" in css and "background-color: " + hl in css.split("QCheckBox::indicator:checked")[1]
     finally:
-        themes.Theme.set_theme("KeRT Color")
+        themes.Theme.set_theme("KeRT Dark")
 
 
 
@@ -163,12 +163,12 @@ def test_widget_stylesheet(qtbot):
 def test_highlight_keeps_dark_outline(qtbot):
     """ Selected tab / checked button / checked box: only the fill shows the highlight, the dark outline stays """
     import branding_theme
-    theme = dict(branding_theme.BRAND_THEMES)["KeRT Color"]
+    theme = dict(branding_theme.BRAND_THEMES)["KeRT Dark"]
     # selected tab / checked button / checked box keep the dark outline: only the fill turns grey
     import re
     import themes
     branding_theme.register()
-    themes.Theme.set_theme("KeRT Color")
+    themes.Theme.set_theme("KeRT Dark")
     css = QApplication.instance().styleSheet()
     for selector in ("QTabBar::tab:selected", "QPushButton:checked", "QCheckBox::indicator:checked"):
         block = re.search(re.escape(selector) + r"[^{]*\{([^}]*)\}", css).group(1)
@@ -184,19 +184,19 @@ def test_selected_uses_background(qtbot):
     branding_theme.register()
     app = QApplication.instance()
     try:
-        themes.Theme.set_theme("KeRT Color")
+        themes.Theme.set_theme("KeRT Dark")
         css = app.styleSheet()
-        hl = dict(branding_theme.BRAND_THEMES)["KeRT Color"][QPalette.Highlight]
+        hl = dict(branding_theme.BRAND_THEMES)["KeRT Dark"][QPalette.Highlight]
         for selector in ("QTabBar::tab:selected", "QPushButton:checked"):
             block = re.search(re.escape(selector) + r"[^{]*\{([^}]*)\}", css)
             assert block, selector
             assert "background-color: {}".format(hl) in block.group(1), selector
     finally:
-        themes.Theme.set_theme("KeRT Color")
+        themes.Theme.set_theme("KeRT Dark")
 
 
 def test_layout_spacing(qtbot):
-    """ KeRT Color packs widgets with 3px margins and spacing, the same as its line width """
+    """ KeRT Dark packs widgets with 3px margins and spacing, the same as its line width """
     from PyQt5.QtWidgets import QStyle
     import branding_theme
     import themes
@@ -205,7 +205,7 @@ def test_layout_spacing(qtbot):
     app = QApplication.instance()
     metrics = (QStyle.PM_LayoutLeftMargin, QStyle.PM_LayoutTopMargin, QStyle.PM_LayoutRightMargin,
                QStyle.PM_LayoutBottomMargin, QStyle.PM_LayoutHorizontalSpacing, QStyle.PM_LayoutVerticalSpacing)
-    themes.Theme.set_theme("KeRT Color")
+    themes.Theme.set_theme("KeRT Dark")
     assert all(app.style().pixelMetric(m) == 3 for m in metrics)
 
 
@@ -236,10 +236,10 @@ def test_flat_key_paint(qtbot, monkeypatch):
     monkeypatch.setattr(key_style, "DARK_KEYS", False)
 
     branding_theme.register()
-    themes.Theme.set_theme("KeRT Color")
+    themes.Theme.set_theme("KeRT Dark")
     try:
         # a palette of its own with a light key on a lighter window and a dark outline: this tests the
-        # outlined flat key's shape, and KeRT Color (Arc) has the same colour for keys and window
+        # outlined flat key's shape, and KeRT Dark (Arc) has the same colour for keys and window
         from PyQt5.QtGui import QPalette as P
         pal = QApplication.palette()
         pal.setColor(P.Button, QColor("#ffffff"))
@@ -268,7 +268,7 @@ def test_flat_key_paint(qtbot, monkeypatch):
         assert edge < pal.color(QPalette.Button).lightness() - 20
         assert edge < pal.color(QPalette.Window).lightness() - 20
     finally:
-        themes.Theme.set_theme("KeRT Color")
+        themes.Theme.set_theme("KeRT Dark")
 
 
 def test_selected_key_filled(qtbot, monkeypatch):
@@ -282,7 +282,7 @@ def test_selected_key_filled(qtbot, monkeypatch):
     monkeypatch.setattr(key_style, "DARK_KEYS", False)
 
     branding_theme.register()
-    themes.Theme.set_theme("KeRT Color")
+    themes.Theme.set_theme("KeRT Dark")
     try:
         w = KeyWidget()
         w.set_keycode("KC_A")
@@ -309,7 +309,7 @@ def test_selected_key_filled(qtbot, monkeypatch):
         edge = [QColor(img.pixel(r.center().x(), y)) for y in range(r.top(), r.top() + 6)]
         assert any(c == mid for c in edge), "selected key keeps the dark outline"
     finally:
-        themes.Theme.set_theme("KeRT Color")
+        themes.Theme.set_theme("KeRT Dark")
 
 
 def test_device_combobox_size(qtbot):
@@ -661,9 +661,9 @@ def test_tabs_centred_in_every_theme(qtbot):
     branding_theme.register()
     app = QApplication.instance()
     try:
-        for name in ("KeRT Color", "Dark", "Nord", "System"):
+        for name in ("KeRT Dark", "Dark", "Nord", "System"):
             themes.Theme.set_theme(name)
             block = re.search(r"QTabWidget::tab-bar\s*\{([^}]*)\}", app.styleSheet())
             assert block and "alignment: center" in block.group(1), name
     finally:
-        themes.Theme.set_theme("KeRT Color")
+        themes.Theme.set_theme("KeRT Dark")

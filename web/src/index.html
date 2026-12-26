@@ -7,17 +7,17 @@
     <script src="kert-serviceworker.js"></script>
     <link rel="icon" href="icon.png" type="image/png">
 <style>
-/* the app's KeRT Color palette (branding_theme.py: a copy of Arc since 2026-10-04) and key look (key_style.py) */
+/* the palette and key look of KeRT Light, the app's default theme (branding_theme.py, 2026-12-26) */
 :root {
-    --kert-highlight: #5294e2;          /* QPalette.Highlight */
-    --kert-highlight-hover: #6aa3e8;    /* a lighter highlight under the mouse */
-    --kert-highlight-text: #d3dae3;     /* QPalette.HighlightedText */
-    --kert-window: #353945;             /* QPalette.Window */
-    --kert-text: #d3dae3;               /* QPalette.WindowText */
-    --kert-border: #2b2e39;             /* QPalette.Mid: the outlines of the boxes */
-    --kert-key: #c0c0c0;                /* key_style.KEY_FACE */
+    --kert-highlight: #308cc6;          /* QPalette.Highlight */
+    --kert-highlight-hover: #4a9dd3;    /* a lighter highlight under the mouse */
+    --kert-highlight-text: #ffffff;     /* QPalette.HighlightedText */
+    --kert-window: #c0c0c0;             /* QPalette.Window */
+    --kert-text: #000000;               /* QPalette.WindowText */
+    --kert-border: #8c8c8c;             /* QPalette.Mid: the outlines of the boxes */
+    --kert-key: #efebe7;                /* KEY_COLORS: KEY_FACE */
     --kert-key-text: #1f2328;           /* key_style.KEY_LEGEND */
-    --kert-key-hover: #b0b0b0;          /* key_style.KEY_HOVER_FACE */
+    --kert-key-hover: #dfdbd7;          /* KEY_COLORS: KEY_HOVER_FACE */
 }
 body {
     font-family: sans-serif;
@@ -60,6 +60,7 @@ body {
 #startup_inner {
     position: relative;     /* the big spinner is centred on this card */
     background-color: var(--kert-window);
+    color: var(--kert-text);
     border: 3px solid var(--kert-border);
     border-radius: 10px;
     padding: 1.5em 2.5em;
@@ -165,10 +166,10 @@ body {
     height: 5em;
     margin: -2.5em 0 0 -2.5em;
     box-sizing: border-box;
-    border: 8px solid rgba(211, 218, 227, 0.25);
+    border: 8px solid rgba(0, 0, 0, 0.2);
     border-top-color: var(--kert-text);
     border-radius: 50%;
-    background-color: rgba(53, 57, 69, 0.7);
+    background-color: rgba(192, 192, 192, 0.7);
     animation: kert-spin 0.8s linear infinite;
     pointer-events: none;
 }
@@ -235,7 +236,7 @@ body {
     display: none;
     width: 1em;
     height: 1em;
-    border: 3px solid rgba(211, 218, 227, 0.25);
+    border: 3px solid rgba(255, 255, 255, 0.35);
     border-top-color: var(--kert-highlight-text);
     border-radius: 50%;
     animation: kert-spin 0.8s linear infinite;
@@ -264,8 +265,8 @@ body {
     width: 4em;
     height: 4em;
     box-sizing: border-box;
-    border: 6px solid rgba(211, 218, 227, 0.25);
-    border-top-color: var(--kert-text);
+    border: 6px solid rgba(255, 255, 255, 0.25);
+    border-top-color: #ffffff;
     border-radius: 50%;
     animation: kert-spin 0.8s linear infinite;
 }
@@ -277,7 +278,7 @@ body {
     right: 0;
     bottom: 0;
     margin: 1em;
-    color: #aaa;
+    color: #505050;
     text-align: right;
 }
 #unlock {

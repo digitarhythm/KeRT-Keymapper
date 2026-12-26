@@ -39,7 +39,7 @@ def test_cover_while_the_theme_is_applied(qtbot, monkeypatch):
         assert applied == [("Dark", True)], "applied under the cover"
         assert messages == [False], "the cover is gone when the message comes"
     finally:
-        original(themes.Theme, "KeRT Color")
+        original(themes.Theme, "KeRT Dark")
 
 
 def test_cover_is_translucent_black_with_a_spinner(qtbot, monkeypatch):

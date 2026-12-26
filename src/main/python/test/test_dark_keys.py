@@ -40,10 +40,11 @@ def themed():
     import branding_theme
     import themes
     branding_theme.register()
-    themes.Theme.set_theme("KeRT Color")
+    themes.Theme.set_theme("KeRT Dark")
 
 
-def test_constants():
+def test_constants(qtbot):
+    themed()     # KeRT Dark: the key colours follow the theme
     import key_style
     assert key_style.DARK_KEYS is True
     # silver #c0c0c0, opaque, with dark legends (2026-10-04; #f0f0f0, peach, white, pastel green at 0.8

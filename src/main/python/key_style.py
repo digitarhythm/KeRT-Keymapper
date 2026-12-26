@@ -10,7 +10,7 @@ FLAT_KEYS = True
 # corner radius of a flat key, in key coordinates (= pixels at drawing scale 1.0)
 CORNER_RADIUS = 10
 
-# outline width of a flat key (and of every other box in the KeRT Color theme), in pixels
+# outline width of a flat key (and of every other box in the KeRT themes), in pixels
 OUTLINE_WIDTH = 3
 
 # ---- dark key look (2026-09-29 trial, docs/dark-keys-spec.md) ----
@@ -25,10 +25,16 @@ KEY_LEGEND = "#1f2328"
 KEY_RADIUS = 8
 KEY_HOVER_FACE = "#b0b0b0"      # tab / keyboard selector under the mouse: a slightly darker grey
 KEY_MASK_FACE = "#d4d4d4"       # inner box of a mod-tap / layer-tap key (LT(1, KC_A) ...): a lighter grey
+KEY_COLORS = {"KEY_FACE": KEY_FACE, "KEY_HOVER_FACE": KEY_HOVER_FACE, "KEY_MASK_FACE": KEY_MASK_FACE}
 KEY_OVERRIDE_LEGEND = "#0a3069" # a remapped legend (Colemak ...); the palette's Link blue is too light
 # the faces (KEY_FACE, KEY_HOVER_FACE) are drawn at this opacity, the legends stay solid (0.8 in the 2026-10-04
 # trial, opaque again since); paint_shadow() leaves the face's own area out, so the shadow never shows through
 KEY_FACE_OPACITY = 1.0
+
+
+def set_key_colors(colors=None):
+    """The key colours of a theme (branding_theme.KEY_COLORS); without an argument the usual silver ones"""
+    globals().update({**KEY_COLORS, **(colors or {})})
 
 
 def face_color(name=None):

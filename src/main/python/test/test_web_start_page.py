@@ -95,20 +95,24 @@ def test_undefined_keyboard_name_on_the_web_page():
     assert "product_string: product_name(g_device)," in html
 
 
-def test_start_page_uses_the_app_highlight():
+def test_start_page_uses_the_app_highlight(qtbot):
     """The start page's buttons, chosen keyboard box and progress bar use the app's light grey highlight
     and dark text (2026-09-27, were KeRT green with white text); no green is left on the page"""
     import re
-    from PyQt5.QtGui import QPalette
+    from PyQt5.QtGui import QColor, QPalette
     import branding_theme
 
     html = page()
-    theme = dict(branding_theme.BRAND_THEMES)["KeRT Color"]
+    # the default theme's colours: KeRT Light since 2026-12-26 (docs/kert-light-dark-spec.md)
+    import themes
+    branding_theme.register()
+    themes.Theme.set_theme(branding_theme.DEFAULT_THEME)
+    theme = {role: str(QColor(c).name()) for role, c in dict(branding_theme.BRAND_THEMES)[branding_theme.DEFAULT_THEME].items()}
     root = re.search(r":root\s*\{([^}]*)\}", html)
     assert root, "colours are defined once in :root"
     assert "--kert-highlight: %s;" % theme[QPalette.Highlight] in root.group(1)
     assert "--kert-highlight-text: %s;" % theme[QPalette.HighlightedText] in root.group(1)
-    # the page follows the rebuilt (Arc) KeRT Color too (2026-10-04): window, text, outlines, the keys
+    # the page follows the default theme too (2026-10-04): window, text, outlines, the keys
     import key_style
     assert "--kert-window: %s;" % theme[QPalette.Window] in root.group(1)
     assert "--kert-text: %s;" % theme[QPalette.WindowText] in root.group(1)
@@ -250,3 +254,16 @@ def test_page_draws_the_busy_cover():
     assert "kert-spin" in css_block(html, "#busy_spinner")
     assert 'e.data.cmd == "busy"' in html
     assert 'classList.toggle("shown", !!e.data.on)' in html
+
+
+def test_start_page_reads_in_the_light_theme():
+    """With KeRT Light's colours (2026-12-26) the card's text must not be white on light grey, and the
+    spinner on the black cover must stay light"""
+    html = page()
+    card = css_block(html, "#startup_inner")
+    assert ";color:var(--kert-text);" in card, card
+    busy = css_block(html, "#busy_spinner")
+    assert "border-top-color:#ffffff" in busy, busy
+    big = css_block(html, "#big_spinner")
+    assert "rgba(53,57,69" not in big, "the old dark window colour"
+    assert "#aaa" not in css_block(html, "#version"), "too pale on the light grey"

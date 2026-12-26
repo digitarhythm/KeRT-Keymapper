@@ -95,7 +95,7 @@ def test_definitions_open_on_tap_dance_each_time(qtbot):
 
 def test_checked_mode_button_shows_in_every_theme(qtbot):
     """the checked mode button is filled with the theme's highlight (and its text colour), in any theme -
-    KeRT Color's stylesheet does it for every checked button, the others get a rule of their own (2026-10-10)"""
+    KeRT Dark's stylesheet does it for every checked button, the others get a rule of their own (2026-10-10)"""
     import re
     import branding_theme
     import themes
@@ -104,12 +104,12 @@ def test_checked_mode_button_shows_in_every_theme(qtbot):
     mw = window(qtbot)
     assert mw.btn_mode_keymap.property("modeButton") and mw.btn_mode_definitions.property("modeButton")
     try:
-        for name in ("Dark", "Light", "Nord", "KeRT Color"):
+        for name in ("Dark", "Light", "Nord", "KeRT Dark"):
             themes.Theme.set_theme(name)
             css = QApplication.instance().styleSheet()
             rule = re.search(r'QPushButton\[modeButton="true"\]:checked\s*\{([^}]*)\}', css)
-            if name == "KeRT Color":
-                assert rule is None, "KeRT Color keeps its own look for checked buttons"
+            if name == "KeRT Dark":
+                assert rule is None, "KeRT Dark keeps its own look for checked buttons"
                 assert re.search(r"QPushButton:checked[^{]*\{[^}]*background-color", css)
                 continue
             assert rule and "palette(highlight)" in rule.group(1) and "palette(highlighted-text)" in rule.group(1), name
@@ -122,7 +122,7 @@ def test_checked_mode_button_shows_in_every_theme(qtbot):
             assert abs(c.red() - hl.red()) + abs(c.green() - hl.green()) + abs(c.blue() - hl.blue()) <= 30, \
                 (name, c.name(), hl.name())
     finally:
-        themes.Theme.set_theme("KeRT Color")
+        themes.Theme.set_theme("KeRT Dark")
 
 
 def test_editors_kept_between_modes(qtbot):

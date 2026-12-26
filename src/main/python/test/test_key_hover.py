@@ -467,7 +467,7 @@ def test_picker_has_no_hover_colour(qtbot):
     import branding_theme
     import themes
     branding_theme.register()
-    themes.Theme.set_theme("KeRT Color")
+    themes.Theme.set_theme("KeRT Dark")
     assert 'QPushButton[keyButton="true"]:hover' not in QApplication.instance().styleSheet()
 
 

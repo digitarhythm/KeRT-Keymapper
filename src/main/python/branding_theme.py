@@ -11,27 +11,44 @@ from PyQt5.QtWidgets import QApplication, QProxyStyle, QStyle, QStyleFactory
 import key_style
 import themes
 
-# the default theme and first in the Theme menu (2026-10-04: "KeRT Light" renamed, the menu is back with
-# upstream's themes after it; docs/theme-menu-spec.md)
-DEFAULT_THEME = "KeRT Color"
+# the default theme and first in the Theme menu (docs/kert-light-dark-spec.md)
+DEFAULT_THEME = "KeRT Light"
+# themes that were renamed: a saved old name keeps the look the user chose (2026-12-26)
+RENAMED_THEMES = {"KeRT Color": "KeRT Dark"}
 # saved under its own key: "theme" may still hold an upstream name saved while the menu was hidden
 SETTINGS_KEY = "kert_theme"
 
-# light themes: the inner part of a masked key is drawn only slightly lighter than the key (none of ours
-# since KeRT Color became a copy of the dark Arc)
-LIGHT_THEME_NAMES = set()
+# light themes: the inner part of a masked key is drawn only slightly lighter than the key
+LIGHT_THEME_NAMES = {"KeRT Light"}
 
 # outline colour of the boxes the KeRT stylesheet draws (QPalette.Mid, which Arc leaves unset): Arc's own
 # border shade, a little darker than its window
 KERT_OUTLINE = "#2b2e39"
 
-# KeRT Color: a copy of upstream's Arc palette (themes.py; 2026-10-04, light grey #f5f6f8 with #f0f0f0
-# selection before), plus the outline colour
-_KERT_COLOR = dict(dict(themes.themes)["Arc"])
-_KERT_COLOR[QPalette.Mid] = KERT_OUTLINE
+# KeRT Dark ("KeRT Color" until 2026-12-26): a copy of upstream's Arc palette (themes.py), plus the outline colour
+_KERT_DARK = dict(dict(themes.themes)["Arc"])
+_KERT_DARK[QPalette.Mid] = KERT_OUTLINE
+
+# KeRT Light: upstream's Light with the colours of the window and of the keys (key_style.KEY_FACE) swapped
+_KERT_LIGHT = dict(dict(themes.themes)["Light"])
+_KERT_LIGHT.update({
+    QPalette.Window: "#c0c0c0",
+    QPalette.Button: "#c0c0c0",
+    (QPalette.Active, QPalette.Button): "#c0c0c0",
+    QPalette.Mid: "#8c8c8c",
+    # Light's #bebebe cannot be told from the new window colour
+    (QPalette.Disabled, QPalette.ButtonText): "#808080",
+    (QPalette.Disabled, QPalette.WindowText): "#808080",
+    (QPalette.Disabled, QPalette.Text): "#808080",
+})
 BRAND_THEMES = [
-    (DEFAULT_THEME, _KERT_COLOR),
+    ("KeRT Light", _KERT_LIGHT),
+    ("KeRT Dark", _KERT_DARK),
 ]
+# themes whose keys are not key_style's usual silver
+KEY_COLORS = {
+    "KeRT Light": {"KEY_FACE": "#efebe7", "KEY_HOVER_FACE": "#dfdbd7", "KEY_MASK_FACE": "#ffffff"},
+}
 
 _registered = False
 
@@ -66,8 +83,9 @@ class BrandStyle(QProxyStyle):
 
 
 def resolve_theme(saved):
-    """A saved theme name that the Theme menu offers ("System" or a registered theme) is kept; nothing,
-    an unknown name or the old "KeRT Light" give DEFAULT_THEME"""
+    """A saved theme name that the Theme menu offers ("System" or a registered theme) is kept, a renamed one
+    gives its new name; nothing or an unknown name give DEFAULT_THEME"""
+    saved = RENAMED_THEMES.get(saved, saved)
     if saved == "System" or saved in {name for name, _ in themes.themes}:
         return saved
     return DEFAULT_THEME
@@ -99,7 +117,7 @@ COMMON_STYLE = """
         }
 """
 
-# upstream's themes and System (KeRT Color fills every checked button already): the header's mode buttons
+# upstream's themes and System (the KeRT themes fill every checked button already): the header's mode buttons
 # (Key mapping / Definitions) - the checked one is filled with the theme's highlight, as the native checked
 # look of those themes barely shows (2026-10-10)
 MODE_BUTTON_STYLE = """
@@ -302,6 +320,7 @@ def register():
         original_set_theme = themes.Theme.set_theme.__func__
 
         def set_theme(cls, theme):
+            key_style.set_key_colors(KEY_COLORS.get(theme))
             original_set_theme(cls, theme)
             app = QApplication.instance()
             if app is not None:

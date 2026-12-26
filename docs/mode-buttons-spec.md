@@ -1,5 +1,7 @@
 # 「キーマッピング」「各種定義」モードボタン 仕様書（2026-10-10）
 
+> 2026-12-26: 「KeRT Color」は「KeRT Dark」に改名し、デフォルトは新しい「KeRT Light」になった。[kert-light-dark-spec.md](kert-light-dark-spec.md)
+
 ## 1. 目的
 
 これまで上部のタブに「Keymap」と、Macros・Tap Dance などの定義のタブが一列に並んでいて、キーを割り当てる作業と
