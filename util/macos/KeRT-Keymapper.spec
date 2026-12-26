@@ -56,8 +56,8 @@ app = BUNDLE(
     info_plist={
         "CFBundleName": "KeRT-Keymapper",
         "CFBundleDisplayName": "KeRT-Keymapper",
-        "CFBundleShortVersionString": "1.6.0",
-        "CFBundleVersion": "1.6.0",
+        "CFBundleShortVersionString": "1.6.1",
+        "CFBundleVersion": "1.6.1",
         "NSHighResolutionCapable": True,
         "LSMinimumSystemVersion": MIN_OS,
     },

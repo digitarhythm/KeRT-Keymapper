@@ -115,7 +115,18 @@ COMMON_STYLE = """
         QTabWidget::tab-bar {
             alignment: center;   /* every tab bar: editors, picker, and the tabs inside Macros / Key Override / Alt Repeat Key / QMK Settings */
         }
-"""
+        /* the header's keyboard picture and logo: on a white card, in dark themes too (2026-12-26) */
+        QFrame#brandCard {
+            background-color: #ffffff;
+            border: 2px solid #000000;      /* main_window.BRAND_CARD_BORDER */
+            border-radius: 6px;
+        }
+        /* the header's mode button that is not chosen: white with dark text, in dark themes too (2026-12-26) */
+        QPushButton[modeButton="true"]:!checked:!pressed {
+            background-color: #ffffff;
+            color: %s;
+        }
+""" % key_style.KEY_LEGEND
 
 # upstream's themes and System (the KeRT themes fill every checked button already): the header's mode buttons
 # (Key mapping / Definitions) - the checked one is filled with the theme's highlight, as the native checked
@@ -125,6 +136,10 @@ MODE_BUTTON_STYLE = """
             background-color: palette(highlight);
             color: palette(highlighted-text);
             border: 2px solid palette(highlight);   /* a set border makes Qt draw a flat fill, not a shaded bevel */
+            border-radius: 6px;
+        }
+        QPushButton[modeButton="true"]:!checked:!pressed {
+            border: 2px solid #ffffff;              /* the same shape as the checked one */
             border-radius: 6px;
         }
 """

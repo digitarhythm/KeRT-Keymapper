@@ -331,7 +331,7 @@ def test_device_combobox_size(qtbot):
 
 
 def test_select_keyboard_icon(qtbot):
-    """ A keyboard icon, as tall as the selector, sits immediately left of the keyboard selector """
+    """ A keyboard icon, in a card as tall as the selector, sits immediately left of the keyboard selector """
     from test_gui import prepare, FAKE_KEYBOARD
 
     mw, vk = prepare(qtbot, FAKE_KEYBOARD)
@@ -341,7 +341,7 @@ def test_select_keyboard_icon(qtbot):
 
     pm = icon.pixmap()
     assert pm is not None and not pm.isNull()
-    assert pm.height() == cb.minimumHeight()
+    assert pm.height() == cb.minimumHeight() - 8      # 4px of the white card above and below (2026-12-26)
     # leftmost in the header row, followed by the logo image
     logo = mw.lbl_logo_image
     assert icon.mapToGlobal(icon.rect().topRight()).x() <= logo.mapToGlobal(logo.rect().topLeft()).x()
@@ -466,7 +466,7 @@ def test_picker_key_size(qtbot):
 
 
 def test_logo_image(qtbot):
-    """ The KeRT-Keymapper logo image sits at the left of the header, scaled to the selector's height """
+    """ The KeRT-Keymapper logo image sits at the left of the header, in the card as tall as the selector """
     from test_gui import prepare, FAKE_KEYBOARD
 
     mw, vk = prepare(qtbot, FAKE_KEYBOARD)
@@ -477,7 +477,7 @@ def test_logo_image(qtbot):
 
     pm = img.pixmap()
     assert pm is not None and not pm.isNull()
-    assert pm.height() == cb.minimumHeight()
+    assert pm.height() == cb.minimumHeight() - 8      # 4px of the white card above and below (2026-12-26)
     assert 4 <= pm.width() / pm.height() <= 6          # 1600x320 source keeps its aspect ratio
     # between the keyboard icon and the selector
     assert icon.mapToGlobal(icon.rect().topRight()).x() <= img.mapToGlobal(img.rect().topLeft()).x()

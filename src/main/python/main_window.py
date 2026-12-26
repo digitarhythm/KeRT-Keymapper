@@ -3,9 +3,9 @@ import logging
 import platform
 from json import JSONDecodeError
 
-from PyQt5.QtGui import QFont, QPixmap
+from PyQt5.QtGui import QPixmap
 from PyQt5.QtCore import Qt, QSettings, QStandardPaths, QTimer, QRect, QT_VERSION_STR
-from PyQt5.QtWidgets import QWidget, QComboBox, QToolButton, QHBoxLayout, QVBoxLayout, QMainWindow, QAction, qApp, \
+from PyQt5.QtWidgets import QWidget, QFrame, QComboBox, QToolButton, QHBoxLayout, QVBoxLayout, QMainWindow, QAction, qApp, \
     QFileDialog, QDialog, QTabWidget, QActionGroup, QMessageBox, QLabel, QSizePolicy, QPushButton, QButtonGroup
 
 import os
@@ -50,10 +50,6 @@ MODE_FONT_SMALLER = 2
 MODE_HEIGHT_RATIO = 0.8
 # extra room left and right of the mode buttons' text, each side, in pixels (2026-10-10)
 MODE_SIDE_MARGIN = 12
-# the app's version right of the mode buttons: this many points smaller than their font, this far from
-# them, in pixels (2026-11-07)
-VERSION_FONT_SMALLER = 2
-VERSION_SPACING = 10
 
 
 def app_version(appctx):
@@ -65,7 +61,12 @@ def app_version(appctx):
 
 # inner margin of the header row (keyboard selector), in pixels
 HEADER_MARGIN = 6
-# height of the keyboard selector (and the icon / logo scaled to it) relative to a default combobox;
+# the white card with the icon and the logo, as tall as the selector: its inner margins (the outline
+# of branding_theme.COMMON_STYLE included), in pixels (2026-12-26)
+BRAND_CARD_BORDER = 2
+BRAND_CARD_MARGIN_X = 8
+BRAND_CARD_MARGIN_Y = 4
+# height of the keyboard selector (and the card with the icon / logo) relative to a default combobox;
 # was 2.0, reduced to 70% of that on 2026-09-22 to make the header slimmer
 HEADER_HEIGHT_FACTOR = 1.4
 
@@ -118,29 +119,34 @@ class MainWindow(QMainWindow):
         self.btn_refresh_devices.setFont(self.combobox_devices.font())
         self.btn_refresh_devices.setFixedHeight(self.combobox_devices.minimumHeight())
 
-        # keyboard icon in front of the selector, scaled to the selector's height
+        # keyboard icon and logo on one white card (docs/mode-buttons-spec.md §12), scaled to fit in it
+        brand_height = self.combobox_devices.minimumHeight() - 2 * BRAND_CARD_MARGIN_Y
         self.lbl_select_keyboard = QLabel()
         icon_pixmap = QPixmap(appctx.get_resource("keyboard-icon.png"))
         if not icon_pixmap.isNull():
-            self.lbl_select_keyboard.setPixmap(icon_pixmap.scaledToHeight(
-                self.combobox_devices.minimumHeight(), Qt.SmoothTransformation))
+            self.lbl_select_keyboard.setPixmap(icon_pixmap.scaledToHeight(brand_height, Qt.SmoothTransformation))
         self.lbl_select_keyboard.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.lbl_select_keyboard.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
 
-        # logo image at the left of the header, scaled to the selector's height
+        # logo image right of the icon
         self.lbl_logo_image = QLabel()
         logo_pixmap = QPixmap(appctx.get_resource("kert-keymapper.png"))
         if not logo_pixmap.isNull():
-            self.lbl_logo_image.setPixmap(logo_pixmap.scaledToHeight(
-                self.combobox_devices.minimumHeight(), Qt.SmoothTransformation))
+            self.lbl_logo_image.setPixmap(logo_pixmap.scaledToHeight(brand_height, Qt.SmoothTransformation))
         self.lbl_logo_image.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
 
         layout_combobox = QHBoxLayout()
         layout_combobox.setContentsMargins(HEADER_MARGIN, HEADER_MARGIN, HEADER_MARGIN, HEADER_MARGIN)
         self.layout_header = layout_combobox
-        layout_combobox.addWidget(self.lbl_select_keyboard, 0)
-        layout_combobox.addSpacing(6)
-        layout_combobox.addWidget(self.lbl_logo_image, 0)
+        self.brand_card = QFrame()
+        self.brand_card.setObjectName("brandCard")      # white with 6px corners: branding_theme.COMMON_STYLE
+        self.brand_card.setFixedHeight(self.combobox_devices.minimumHeight())
+        layout_card = QHBoxLayout(self.brand_card)
+        layout_card.setContentsMargins(*2 * (BRAND_CARD_MARGIN_X - BRAND_CARD_BORDER, BRAND_CARD_MARGIN_Y - BRAND_CARD_BORDER))
+        layout_card.setSpacing(6)
+        layout_card.addWidget(self.lbl_select_keyboard, 0)
+        layout_card.addWidget(self.lbl_logo_image, 0)
+        layout_combobox.addWidget(self.brand_card, 0)
         # the two modes, right of the logo (docs/mode-buttons-spec.md): the keymap alone, or the other
         # editors' tabs - so that Keymap does not sit in one row with the definition tabs
         self.btn_mode_keymap = QPushButton(tr("MainWindow", "Key mapping"))
@@ -165,20 +171,6 @@ class MainWindow(QMainWindow):
         layout_combobox.addSpacing(12)
         layout_combobox.addWidget(self.btn_mode_keymap, 0)
         layout_combobox.addWidget(self.btn_mode_definitions, 0)
-        # the app's version, small and muted, right of the mode buttons (docs/mode-buttons-spec.md §10)
-        version = app_version(appctx)
-        self.lbl_version = QLabel("ver " + version)
-        version_font = QFont(mode_font)
-        version_font.setPointSize(mode_font.pointSize() - VERSION_FONT_SMALLER)
-        self.lbl_version.setFont(version_font)
-        self.lbl_version.setEnabled(False)          # the theme's muted (disabled) text colour
-        self.lbl_version.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        # its text's width when there is room, but it gives way in a narrow window rather than widening it
-        self.lbl_version.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
-        self.lbl_version.setMinimumWidth(1)
-        self.lbl_version.setVisible(bool(version))
-        layout_combobox.addSpacing(VERSION_SPACING)
-        layout_combobox.addWidget(self.lbl_version, 0)
         layout_combobox.addStretch(1)   # icon, logo and modes at the left, selector and Refresh at the right
         layout_combobox.addWidget(self.combobox_devices, 0)
         if sys.platform != "emscripten":
@@ -660,7 +652,7 @@ class MainWindow(QMainWindow):
                'Licensed under the terms of the<br>GNU General Public License (version 2 or later)<br><br>' \
                '<a href="{}">{}</a><br><br>' \
                'Based on {} — <a href="{}">{}</a>' \
-               .format(branding.APP_NAME, qApp.applicationVersion(), branding.APP_DESCRIPTION,
+               .format(branding.APP_NAME, app_version(self.appctx), branding.APP_DESCRIPTION,
                        platform.python_version(), QT_VERSION_STR,
                        branding.APP_URL, branding.APP_URL,
                        branding.UPSTREAM_NAME, branding.UPSTREAM_URL, branding.UPSTREAM_URL)

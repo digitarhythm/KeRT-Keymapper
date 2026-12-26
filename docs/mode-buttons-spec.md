@@ -169,6 +169,8 @@ sequenceDiagram
 
 ## 10. アプリのバージョン表示（2026-11-07）
 
+> 2026-12-26: この表示は外し、バージョンは「KeRT-Keymapper について」に出す（§13）。`app_version()` は §13 で使う。
+
 いま使っているのがどの版か、画面ですぐ分かるように、「各種定義」ボタンの右にアプリのバージョンを出す。
 
 - 表示: `ver 1.5.3` の形（先頭に `ver` と空白）。押せない文字だけの表示（`QLabel`、`self.lbl_version`）。
@@ -191,6 +193,63 @@ flowchart LR
 
 | テスト | 確認内容 |
 |---|---|
-| `test_mode_buttons.py::test_version_right_of_definitions` | `ver ` + `base.json` のバージョンを表示。「各種定義」の右、セレクターの左、上下はモードボタンの中央（±2 px）。文字はモードボタン以下の大きさ |
-| `test_mode_buttons.py::test_version_does_not_widen_the_window` | 表示があってもヘッダーの最小幅は、無いときと比べて間隔（`VERSION_SPACING`）分しか増えない |
 | `test_mode_buttons.py::test_app_version_source` | `build_settings` の版を優先、無ければ `applicationVersion()`、どちらも無ければ空文字 |
+
+## 11. 選ばれていないボタンを白背景にする（2026-12-26）
+
+- 選ばれていない（非アクティブの）モードボタンは、背景を白 `#ffffff`、文字を濃い色 `#1f2328`（`key_style.KEY_LEGEND`）にする。
+- どのテーマでも同じ。暗いテーマでも読めるように、文字色も固定する。
+- 選ばれているボタン（選択色で塗る）は変えない。KeRT Light / KeRT Dark では、枠線と角丸も変えない。
+- 上流のテーマと System では、選ばれているボタンと形がそろうように、白い 2px の枠と 6px の角丸を付ける
+  （枠がないと、わずかな陰影と角が残る）。
+- 押している間は、今までどおりの見た目にする。
+
+```mermaid
+flowchart LR
+    B[モードボタン] --> C{選ばれている?}
+    C -- はい --> H[選択色]
+    C -- いいえ --> W[白背景・濃い文字]
+```
+
+| テスト | 確認内容 |
+|---|---|
+| `test_mode_buttons.py::test_unchecked_mode_button_is_white_in_every_theme` | 6 つのテーマで、選ばれていないボタンが白く、文字が濃い。モードを切り替えると白いボタンも入れ替わる |
+
+## 12. 画像とタイトルロゴを白いカードに載せる（2026-12-26）
+
+- 左上のキーボードの画像とタイトルロゴを、**1 枚**のカードにまとめて載せる。
+- カードは白 `#ffffff`、角丸 6px、黒 `#000000` の 2px の枠線。どのテーマでも同じ。
+- カードの高さはキーボード名の欄と同じにし、ヘッダーを高くしない。内側の余白は、枠線の 2px を含めて左右 8px、上下 4px。
+  そのため、画像とロゴは今より 8px 低くなる（縦横比は保つ）。
+- 画像とロゴの並びと間隔（6px）は変えない。
+
+```mermaid
+flowchart LR
+    subgraph C[白いカード・角丸 6px]
+        I[画像] --- L[ロゴ]
+    end
+    C --- K[キーマッピング] --- D[各種定義] --- S[余白] --- N[キーボード名]
+```
+
+| テスト | 確認内容 |
+|---|---|
+| `test_brand_card.py` | 6 つのテーマでカードが白く、角だけが丸く、四辺に 2px の黒い枠がある。画像とロゴの両方が中にあり、余白が 4px 以上。高さはキーボード名の欄と同じ |
+| `test_theme.py::test_select_keyboard_icon`、`test_logo_image` | 画像とロゴの高さが、キーボード名の欄より 8px 低い |
+
+## 13. 「KeRT-Keymapper について」のバージョン（2026-12-26）
+
+- 「情報」→「KeRT-Keymapper について」のダイアログの 1 行目に、`KeRT-Keymapper 1.6.0` の形でバージョンを出す。
+- バージョンは §10 と同じ `main_window.app_version(appctx)` から取る。以前は `QApplication.applicationVersion()` を直接
+  使っていたため、値が設定されないブラウザ版ではバージョンが空だった。
+- 「各種定義」の右のバージョン表示（§10）は外す。
+
+```mermaid
+flowchart LR
+    M[情報メニュー] --> A[KeRT-Keymapper について] --> D["1 行目: 名前とバージョン"]
+    B[base.json の version] --> V["app_version()"] --> D
+```
+
+| テスト | 確認内容 |
+|---|---|
+| `test_about_version.py::test_about_box_shows_the_version` | Mac・Windows・ブラウザ版のどれでも、1 行目に `base.json` のバージョンが出る |
+| `test_mode_buttons.py::test_no_version_in_the_header` | ヘッダーにバージョンが無い |

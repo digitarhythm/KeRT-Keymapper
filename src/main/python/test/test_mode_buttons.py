@@ -125,6 +125,38 @@ def test_checked_mode_button_shows_in_every_theme(qtbot):
         themes.Theme.set_theme("KeRT Dark")
 
 
+def test_unchecked_mode_button_is_white_in_every_theme(qtbot):
+    """the mode button that is not chosen has a white face with dark text, in any theme (2026-12-26)"""
+    import branding_theme
+    import themes
+    from PyQt5.QtGui import QColor
+    from PyQt5.QtWidgets import QApplication
+    mw = window(qtbot)
+
+    def look(btn):
+        """the face's colour, and the darkest colour of the text on it"""
+        btn.style().unpolish(btn)
+        btn.style().polish(btn)
+        img = btn.grab().toImage()
+        r = img.devicePixelRatio()
+        w, h = int(btn.width() * r), int(btn.height() * r)
+        inner = [QColor(img.pixel(x, y)) for x in range(w // 6, w * 5 // 6) for y in range(h // 4, h * 3 // 4)]
+        return QColor(img.pixel(int(10 * r), h // 2)).name(), min(c.lightness() for c in inner)
+
+    try:
+        for name in ("KeRT Light", "KeRT Dark", "Light", "Dark", "Nord", "System"):
+            themes.Theme.set_theme(name)
+            for mode, chosen, other in (("keymap", mw.btn_mode_keymap, mw.btn_mode_definitions),
+                                        ("definitions", mw.btn_mode_definitions, mw.btn_mode_keymap)):
+                mw.set_mode(mode)
+                face, text = look(other)
+                assert face == "#ffffff", (name, mode, face)
+                assert text < 80, (name, mode, "dark text on the white face", text)
+                assert look(chosen)[0] != "#ffffff", (name, mode, "the chosen one keeps the highlight")
+    finally:
+        themes.Theme.set_theme(branding_theme.DEFAULT_THEME)
+
+
 def test_editors_kept_between_modes(qtbot):
     """switching modes reuses the editors' containers (no rebuild: it is slow in the browser)"""
     mw = window(qtbot)
@@ -184,26 +216,6 @@ def test_web_mode_cover_is_drawn_by_the_page(qtbot, monkeypatch):
     qtbot.waitUntil(lambda: mw.mode == "definitions" and sent == [1, 0], timeout=2000)
 
 
-def test_version_right_of_definitions(qtbot):
-    """the app's version, e.g. "ver 1.5.3", right of the Definitions button (2026-11-07)"""
-    import json
-    from PyQt5.QtWidgets import QLabel
-    mw = window(qtbot)
-    settings = os.path.join(os.path.dirname(__file__), "../../../build/settings/base.json")
-    with open(settings) as f:
-        version = json.load(f)["version"]
-    lbl = mw.lbl_version
-    assert isinstance(lbl, QLabel) and lbl.isVisible()
-    assert lbl.text() == "ver " + version
-    df = mw.btn_mode_definitions
-    gx = lambda w: w.mapToGlobal(w.rect().topLeft()).x()
-    gy = lambda w: w.mapToGlobal(w.rect().center()).y()
-    assert gx(df) + df.width() <= gx(lbl), "right of Definitions"
-    assert gx(lbl) + lbl.width() < gx(mw.combobox_devices), "left of the keyboard selector"
-    assert abs(gy(lbl) - gy(df)) <= 2, "centred on the mode buttons"
-    assert lbl.font().pointSizeF() <= df.font().pointSizeF()
-
-
 def test_app_version_source():
     """build_settings (base.json) first, then QApplication.applicationVersion(), else nothing"""
     import types
@@ -222,18 +234,9 @@ def test_app_version_source():
         app.setApplicationVersion(saved)
 
 
-def test_version_does_not_widen_the_window(qtbot):
-    """the version label gives way in a narrow window: the header (and so the window) can get as narrow as
-    without it, so portrait windows stay possible (2026-11-07)"""
-    import main_window
+def test_no_version_in_the_header(qtbot):
+    """the version moved to the About box (2026-12-26, test_about_version.py)"""
+    from PyQt5.QtWidgets import QLabel
     mw = window(qtbot)
-
-    def header_min():
-        mw.layout_header.invalidate()
-        return mw.layout_header.minimumSize().width()
-
-    with_label = header_min()
-    mw.lbl_version.hide()
-    without_label = header_min()
-    mw.lbl_version.show()
-    assert with_label - without_label <= main_window.VERSION_SPACING + 1, (with_label, without_label)
+    assert not hasattr(mw, "lbl_version")
+    assert not [w.text() for w in mw.findChildren(QLabel) if w.text().startswith("ver ")]
