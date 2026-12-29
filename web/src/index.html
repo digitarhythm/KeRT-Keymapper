@@ -270,6 +270,55 @@ body {
     border-radius: 50%;
     animation: kert-spin 0.8s linear infinite;
 }
+/* while the browser's own keyboard chooser is open: what to do there, and what to check if nothing was
+   picked (docs/web-chooser-guide-spec.md) */
+#chooser_guide {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 96;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+#chooser_guide.shown {
+    display: flex;
+}
+#chooser_card {
+    max-width: 34em;
+    margin: 1em;
+    padding: 1.5em 2.5em;
+    background-color: var(--kert-window);
+    color: var(--kert-text);
+    border: 3px solid var(--kert-border);
+    border-radius: 10px;
+    line-height: 1.6;
+}
+#chooser_title {
+    margin: 0 0 0.6em 0;
+    font-size: 16pt;
+    font-weight: bold;
+    text-align: center;
+}
+#chooser_text {
+    margin: 0;
+}
+#chooser_checks {
+    margin: 0;
+    padding-left: 1.4em;
+}
+#chooser_buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1em;
+    margin-top: 1.2em;
+}
+#chooser_buttons .startup_btn {
+    font-size: 110%;
+}
 @keyframes kert-spin {
     to { transform: rotate(360deg); }
 }
@@ -341,6 +390,18 @@ body {
     </div>
 </div>
 
+<div id="chooser_guide" role="dialog" aria-modal="true" aria-labelledby="chooser_title">
+    <div id="chooser_card">
+        <p id="chooser_title"></p>
+        <p id="chooser_text"></p>
+        <ul id="chooser_checks"></ul>
+        <div id="chooser_buttons">
+            <button id="chooser_retry_btn" type="button" class="startup_btn" onclick="chooser_retry()"></button>
+            <button id="chooser_close_btn" type="button" class="startup_btn" onclick="chooser_guide('')"></button>
+        </div>
+    </div>
+</div>
+
 <canvas id="canvas" oncontextmenu="return false;" tabindex="-1"></canvas>
 <div id="page_fade"></div>
 <div id="busy_cover"><div id="busy_spinner"></div></div>
@@ -361,6 +422,14 @@ body {
             support_note: "WebHID への対応状況は {caniuse} で確認できます。KeRT-Keymapper Web には最新の Chrome / Chromium / Edge をお使いください。デスクトップ版の KeRT-Keymapper は {github} からダウンロードできます。",
             preparing: "起動準備中…",
             requesting: "キーボードを選択してください…",
+            chooser_title: "キーボードを選んでください",
+            chooser_text: "画面の左上あたりに、ブラウザのキーボード一覧が出ています。使うキーボードを選んで「接続」を押してください。",
+            chooser_none_title: "キーボードが選ばれませんでした",
+            chooser_checks: ["キーボードがパソコンに接続されていますか。USB の場合は、充電専用ではないケーブルを使ってください。",
+                             "Bluetooth の場合は、先に OS の設定でペアリングしてください。",
+                             "一覧に出るのは、Vial に対応したキーボードだけです。"],
+            chooser_retry: "もう一度選ぶ",
+            chooser_close: "閉じる",
             connecting: "接続中…",
             starting: "起動中",
             open_failed: "キーボードを開けませんでした: {error}。他のプログラム（デスクトップ版など）がキーボードを使っていないか確認してください。",
@@ -378,6 +447,14 @@ body {
             support_note: "You can check web browser support at {caniuse}. Latest versions of Chrome, Chromium or Edge are recommended to use KeRT-Keymapper Web. You can also download the standalone KeRT-Keymapper application from {github}.",
             preparing: "Preparing\u2026",
             requesting: "Pick a keyboard\u2026",
+            chooser_title: "Pick your keyboard",
+            chooser_text: "The browser is showing a list of keyboards near the top left of the window. Pick yours there and press \"Connect\".",
+            chooser_none_title: "No keyboard was picked",
+            chooser_checks: ["Is the keyboard connected to this computer? With USB, use a data cable, not a charge-only one.",
+                             "With Bluetooth, pair it in the system settings first.",
+                             "Only keyboards with Vial support are listed."],
+            chooser_retry: "Pick again",
+            chooser_close: "Close",
             connecting: "Connecting\u2026",
             starting: "Starting up",
             open_failed: "Could not open the keyboard: {error}. Check that no other program (e.g. the desktop app) is using it.",
@@ -397,6 +474,8 @@ body {
     }
     set_startup_button(T.preparing, false, false);
     document.getElementById("other_btn").innerText = T.other;
+    document.getElementById("chooser_retry_btn").innerText = T.chooser_retry;
+    document.getElementById("chooser_close_btn").innerText = T.chooser_close;
     document.getElementById("support_note").innerHTML = T.support_note
         .replace("{caniuse}", '<a href="https://caniuse.com/webhid" target="_blank">caniuse.com</a>')
         .replace("{github}", '<a href="https://github.com/digitarhythm/KeRT-Keymapper/releases/latest" target="_blank">GitHub</a>');
@@ -777,16 +856,51 @@ body {
         else set_startup_button(text || T.start, !busy && !text, busy);
     }
 
+    // the guide over the page: "waiting" = the browser's chooser is open (no buttons: the page cannot close it),
+    // "none" = nothing was picked, what to check; "" = hidden (docs/web-chooser-guide-spec.md)
+    function chooser_guide(state) {
+        var none = state == "none";
+        document.getElementById("chooser_guide").classList.toggle("shown", !!state);
+        document.getElementById("chooser_title").innerText = none ? T.chooser_none_title : T.chooser_title;
+        document.getElementById("chooser_text").innerText = none ? "" : T.chooser_text;
+        var checks = document.getElementById("chooser_checks");
+        checks.innerHTML = "";
+        if (none) T.chooser_checks.forEach(function (text) {
+            var item = document.createElement("li");
+            item.innerText = text;
+            checks.appendChild(item);
+        });
+        document.getElementById("chooser_buttons").style.display = none ? "" : "none";
+        if (none) document.getElementById("chooser_retry_btn").focus();
+    }
+
+    // "pick again": the same as the button that opened the chooser
+    async function chooser_retry() {
+        if (g_known.length > 0) await choose_and_connect();
+        else await connect();
+    }
+
+    // Esc closes the checks (while the browser's chooser is open there is nothing to close here)
+    document.addEventListener("keydown", function (e) {
+        if (e.key == "Escape" && document.getElementById("chooser_guide").classList.contains("shown") &&
+                document.getElementById("chooser_buttons").style.display != "none") chooser_guide("");
+    });
+
     async function choose_keyboard() {
         set_state(T.requesting, false);
+        chooser_guide("waiting");
         var devices;
         try {
+            // no await before this: the browser opens its chooser only during the user's click
             devices = await navigator.hid.requestDevice(HID_FILTER);
         } catch (err) {
             devices = [];
         }
         set_state("", false);
-        return devices.length == 1 ? devices[0] : null;
+        // one keyboard can come back as several devices (one per interface): take the Vial one
+        var device = devices.filter(is_vial_interface)[0] || null;
+        chooser_guide(device ? "" : "none");
+        return device;
     }
 
     async function connect_to(device) {
